@@ -103,13 +103,15 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
-    // TODO: walk the path one character at a time, starting from this object.
-    //       For each character, move to the left child (if it is 'l') or the
-    //       right child (if it is 'r'). When the path runs out, return the root
-    //       value of wherever you ended up. An empty path means "stay here".
-    //       Hint: String#charAt(int) and String#length() are all you need for the
-    //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    NumberTriangle current = this;
+    for (int i = 0; i < path.length(); i++) {
+      if (path.charAt(i) == 'l') {
+        current = current.left;
+      } else {
+        current = current.right;
+      }
+    }
+    return current.root;
   }
 
   /**
@@ -175,17 +177,26 @@ public class NumberTriangle {
     NumberTriangle top = null;
 
     String line = br.readLine();
+    NumberTriangle[] previousRow = null;
     while (line != null) {
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-      System.out.println(line);
+      String[] parts = line.trim().split("\\s+");
+      NumberTriangle[] currentRow = new NumberTriangle[parts.length];
+      for (int i = 0; i < parts.length; i++) {
+        currentRow[i] = new NumberTriangle(Integer.parseInt(parts[i]));
+      }
 
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
-
+      if (previousRow == null) {          // first line: this is the top
+        top = currentRow[0];
+      } else {                            // otherwise, attach this row under the previous one
+        for (int i = 0; i < previousRow.length; i++) {
+          previousRow[i].setLeft(currentRow[i]);
+          previousRow[i].setRight(currentRow[i + 1]);
+        }
+      }
+      previousRow = currentRow;           // this row becomes the "previous" for the next line
       // read the next line
       line = br.readLine();
     }
